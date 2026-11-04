@@ -40,6 +40,18 @@ var pending_next_scene: String = ""
 var story_ending_pending: bool = false
 
 
+var _quitting := false
+
+
+func _ready() -> void:
+	get_tree().auto_accept_quit = false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_game()
+
+
 func get_selected_map() -> Resource:
 	return selected_map
 
@@ -181,16 +193,28 @@ func open_options() -> void:
 
 
 func quit_game() -> void:
+	if _quitting:
+		return
+	_quitting = true
+	_flush_progress()
 	var audio: Node = get_node_or_null("/root/AudioManager")
 	if audio != null:
 		if audio.has_method("shutdown"):
 			audio.shutdown()
 		elif audio.has_method("reset_for_scene_change"):
 			audio.reset_for_scene_change()
+	await get_tree().create_timer(0.15, true, false, true).timeout
 	get_tree().quit()
 
 
+func _flush_progress() -> void:
+	var save := get_node_or_null("/root/SaveManager")
+	if save != null:
+		save.save()
+
+
 func _change_scene(path: String) -> void:
+	_flush_progress()
 	# Despausar antes de cambiar para no arrastrar el estado de pausa de la partida.
 	if get_tree() != null:
 		var audio: Node = get_node_or_null("/root/AudioManager")

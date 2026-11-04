@@ -50,9 +50,10 @@ func _build_ui() -> void:
 	center.anchor_bottom = 0.98
 	add_child(center)
 
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 12)
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	var col := GridContainer.new()
+	col.columns = 2
+	col.add_theme_constant_override("h_separation", 12)
+	col.add_theme_constant_override("v_separation", 12)
 	center.add_child(col)
 
 	var b_story := MenuTheme.make_button("Historia", MenuTheme.ACCENT)
@@ -80,6 +81,9 @@ func _build_ui() -> void:
 	b_options.pressed.connect(func() -> void: GameFlow.open_options())
 	col.add_child(b_options)
 
+	var help := MenuTheme.make_button("Como jugar", MenuTheme.CYAN)
+	help.pressed.connect(_show_help)
+	col.add_child(help)
 	var b_quit := MenuTheme.make_button("Salir", Color(0.8, 0.4, 0.4))
 	b_quit.pressed.connect(func() -> void: GameFlow.quit_game())
 	col.add_child(b_quit)
@@ -149,3 +153,14 @@ func _draw() -> void:
 				var wx: float = x + 10.0 + w * 18.0
 				var wy: float = size.y - h + 12.0 + row * 22.0
 				draw_rect(Rect2(wx, wy, 8, 12), Color(1.0, 0.78, 0.34, 0.22), true)
+
+
+func _show_help() -> void:
+	var dialog := AcceptDialog.new()
+	dialog.title = tr("Como jugar")
+	dialog.dialog_text = tr("QUICK_START")
+	dialog.min_size = Vector2i(620, 340)
+	add_child(dialog)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered()

@@ -66,6 +66,16 @@ func _build_ui() -> void:
 	col.add_child(_volume_row("UI", "audio_ui"))
 	col.add_child(_toggle_row("Silenciar todo", "audio_mute"))
 
+	col.add_child(MenuTheme.make_title("Controles", 24, MenuTheme.CYAN))
+	col.add_child(preload("res://scripts/menus/controls_panel.gd").new())
+	var language := OptionButton.new()
+	language.add_item("Español")
+	language.add_item("English (menus / guide)")
+	language.selected = 1 if _settings.get_value("language", "es") == "en" else 0
+	language.item_selected.connect(func(index: int) -> void:
+		_settings.set_value("language", "en" if index == 1 else "es"))
+	col.add_child(language)
+
 	col.add_child(_spacer(14))
 	_reset_button = MenuTheme.make_button("Resetear progreso", Color(0.85, 0.35, 0.35))
 	_reset_button.pressed.connect(_on_reset_pressed)

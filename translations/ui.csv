@@ -1,0 +1,56 @@
+keys,es,en
+Como jugar,Como jugar,How to play
+Historia,Historia,Story
+Partida libre,Partida libre,Free play
+Refugio,Refugio,Shelter
+Mejoras,Mejoras,Upgrades
+Progreso,Progreso,Progress
+Opciones,Opciones,Options
+Salir,Salir,Quit
+Controles,Controles,Controls
+Restaurar controles,Restaurar controles,Reset controls
+Mover arriba,Mover arriba,Move up
+Mover abajo,Mover abajo,Move down
+Mover izquierda,Mover izquierda,Move left
+Mover derecha,Mover derecha,Move right
+Pantalla completa,Pantalla completa,Fullscreen
+Numeros de dano,Numeros de dano,Damage numbers
+Efectos intensos,Efectos intensos,Intense effects
+Sombras,Sombras,Shadows
+Mostrar FPS,Mostrar FPS,Show FPS
+Omitir cinematicas,Omitir cinematicas,Skip cinematics
+Musica,Musica,Music
+Efectos,Efectos,Effects
+Silenciar todo,Silenciar todo,Mute all
+Calidad visual,Calidad visual,Visual quality
+Intensidad de shake,Intensidad de shake,Shake intensity
+Resetear progreso,Resetear progreso,Reset progress
+Volver  (ESC),Volver  (ESC),Back (Esc)
+Continuar,Continuar,Continue
+Volver al menu,Volver al menu,Return to menu
+Inventario,Inventario,Inventory
+Tienda,Tienda,Shop
+Si,Si,Yes
+No,No,No
+Pulsa una tecla (Esc cancela),Pulsa una tecla (Esc cancela),Press a key (Esc cancels)
+QUICK_START,"1. Muévete con WASD, flechas, stick izquierdo o cruceta.
+2. El disparo es automático: esquiva a los perros y recoge XP.
+3. Al subir de nivel, elige una mejora.
+4. Acércate al punto de rescate y permanece allí para salvar gatos.
+5. Esc / Start pausa. Completa el objetivo indicado en el HUD.
+6. Gasta Sardinas en mejoras y en el refugio: coloca los objetos comprados.
+Cambia las teclas en Opciones > Controles.","1. Move with WASD, arrows, the left stick or D-pad.
+2. Firing is automatic: dodge dogs and collect XP.
+3. Choose an upgrade when you level up.
+4. Stay near a rescue point to save a companion cat.
+5. Esc / Start pauses. Complete the objective shown in the HUD.
+6. Spend Sardines on upgrades and shelter items; place purchased items.
+Change keyboard bindings in Options > Controls."
+Rescata la colonia.,Rescata la colonia.,Rescue the colony.
+Volver al menu principal,Volver al menu principal,Return to main menu
+"Si, volver al menu","Si, volver al menu","Yes, return to menu"
+"No, seguir jugando","No, seguir jugando","No, keep playing"
+Atras,Atras,Back
+Perderas el progreso de esta partida. Salir?,Perderas el progreso de esta partida. Salir?,Leave this run? Mission progress is saved.
+Esto borrara todo tu progreso. Confirmar borrado definitivo,Esto borrara todo tu progreso. Confirmar borrado definitivo,This erases all progress. Confirm permanent deletion
+Progreso borrado,Progreso borrado,Progress deleted

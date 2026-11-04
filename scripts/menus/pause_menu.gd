@@ -121,6 +121,7 @@ func _show_root() -> void:
 	_root_box.visible = true
 	_options_box.visible = false
 	_confirm_box.visible = false
+	_focus_first(_root_box)
 
 
 # --- Construccion ------------------------------------------------------------
@@ -171,13 +172,15 @@ func _build_root() -> VBoxContainer:
 	var opt := MenuTheme.make_button("Opciones", MenuTheme.PURPLE)
 	opt.pressed.connect(func() -> void:
 		_root_box.visible = false
-		_options_box.visible = true)
+		_options_box.visible = true
+		_focus_first(_options_box))
 	v.add_child(opt)
 
 	var menu := MenuTheme.make_button("Volver al menu principal", Color(0.85, 0.45, 0.45))
 	menu.pressed.connect(func() -> void:
 		_root_box.visible = false
-		_confirm_box.visible = true)
+		_confirm_box.visible = true
+		_focus_first(_confirm_box))
 	v.add_child(menu)
 	return v
 
@@ -301,3 +304,13 @@ func _play_ui(name: StringName) -> void:
 	var audio: Node = get_node_or_null("/root/AudioManager")
 	if audio != null and audio.has_method("play_ui"):
 		audio.play_ui(name)
+
+
+func _focus_first(node: Node) -> bool:
+	if node is BaseButton and not node.disabled:
+		node.grab_focus.call_deferred()
+		return true
+	for child in node.get_children():
+		if _focus_first(child):
+			return true
+	return false

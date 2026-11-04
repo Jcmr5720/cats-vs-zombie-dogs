@@ -770,6 +770,8 @@ func _spawn_victory_confetti() -> void:
 func show_upgrade_selection(cards: Array[Dictionary]) -> void:
 	upgrade_panel.visible = true
 	_animate_panel_entrance()
+	if not _upgrade_buttons.is_empty():
+		_upgrade_buttons[0].grab_focus.call_deferred()
 
 	for index in _upgrade_buttons.size():
 		var card: Dictionary = cards[index]

@@ -2,7 +2,7 @@ extends Node
 ## Autoload "Missions": misiones persistentes con recompensa de sardinas.
 ## El progreso vive en el SaveManager (claves mission_stat_* / mission_done_*) y
 ## se escribe en memoria al instante; el disco se toca en los save() normales
-## (fin de partida, menus), nunca por kill. Los sistemas de juego reportan eventos
+## (fin de partida, menus), con autosave cada 10 segundos y al completar misiones. Los sistemas de juego reportan eventos
 ## con add()/report_peak(); al completarse una mision se abonan las sardinas UNA
 ## sola vez y el HUD muestra un toast (grupo "hud").
 ##
@@ -33,6 +33,27 @@ const MISSIONS: Array[Dictionary] = [
 ]
 
 
+var _dirty := false
+var _autosave_elapsed := 0.0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _process(delta: float) -> void:
+	_autosave_elapsed += delta
+	if _dirty and _autosave_elapsed >= 10.0:
+		flush()
+
+
+func flush() -> void:
+	var save := _save()
+	if save != null and save.save():
+		_dirty = false
+		_autosave_elapsed = 0.0
+
+
 ## Suma `amount` a un stat contador y evalua las misiones de ese stat.
 func add(stat: StringName, amount: int = 1) -> void:
 	var save: Node = _save()
@@ -41,6 +62,7 @@ func add(stat: StringName, amount: int = 1) -> void:
 	var key: String = "mission_stat_%s" % stat
 	var value: int = int(save.get_value(key, 0)) + amount
 	save.set_value(key, value, false)
+	_dirty = true
 	_check_completions(stat, value)
 
 
@@ -53,6 +75,7 @@ func report_peak(stat: StringName, value: int) -> void:
 	if value <= int(save.get_value(key, 0)):
 		return
 	save.set_value(key, value, false)
+	_dirty = true
 	_check_completions(stat, value)
 
 
@@ -88,6 +111,7 @@ func _check_completions(stat: StringName, value: int) -> void:
 		if save.has_method("add_sardines"):
 			save.add_sardines(int(m["reward"]))
 		_toast(str(m["name"]), int(m["reward"]))
+		flush()
 
 
 func _toast(mission_name: String, reward: int) -> void:

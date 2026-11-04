@@ -11,7 +11,7 @@ Abre una incidencia con una descripción concreta. Para errores incluye la versi
 1. Haz un fork, clónalo y crea una rama con un nombre descriptivo.
 2. Importa `project.godot` en Godot. Consulta los comandos y la versión comprobada en el README.
 3. Mantén cada cambio enfocado y respeta el estilo GDScript existente.
-4. Ejecuta las pruebas relevantes de `tests/`; para cambios visuales, abre el juego y adjunta capturas del antes y después.
+4. Ejecuta `python3 tools/test.py` (el ejecutor detecta aserciones y errores de script aunque Godot devuelva cero); para cambios visuales, abre el juego y adjunta capturas del antes y después.
 5. Explica el problema, la solución y las comprobaciones realizadas en tu pull request. Vincula la incidencia si existe.
 
 No incluyas `.godot/`, datos de guardado personales, credenciales ni archivos generados innecesarios. Conserva los archivos `.uid` que Godot utiliza para referenciar recursos.

@@ -10,6 +10,7 @@ func _init() -> void:
 	_test_power_score()
 	_test_save_sanitize()
 	print("test_shelter: OK")
+	await create_timer(0.15, true, false, true).timeout
 	quit(0)
 
 

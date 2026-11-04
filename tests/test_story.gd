@@ -11,6 +11,7 @@ func _init() -> void:
 	_test_reward_tables()
 	_test_story_upgrades()
 	print("test_story: OK")
+	await create_timer(0.15, true, false, true).timeout
 	quit(0)
 
 

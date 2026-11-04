@@ -567,9 +567,16 @@ func _unhandled_input(event: InputEvent) -> void:
 				if _hud != null and _hud.has_method("show_event_message"):
 					_hud.show_event_message("Zona bloqueada", 1.6)
 				return
+			# Debug shortcuts must never alter the active story chapter/map.
+			if _is_story_run():
+				return
 			_selected_map_index = index
-			get_tree().paused = false
-			get_tree().reload_current_scene()
+			var flow: Node = _game_flow()
+			if flow != null:
+				flow.start_run(target, 0, _plague_level())
+			else:
+				get_tree().paused = false
+				get_tree().reload_current_scene()
 
 
 # --- Getters auxiliares ------------------------------------------------------

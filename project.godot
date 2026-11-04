@@ -11,8 +11,9 @@ config_version=5
 [application]
 
 config/name="CatsVsZombieDogs"
+config/version="0.1.0-preview.1"
 run/main_scene="res://scenes/menus/MainMenu.tscn"
-config/features=PackedStringArray("4.7", "Forward Plus")
+config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
@@ -70,4 +71,12 @@ restart={
 
 [rendering]
 
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+
 rendering_device/driver.windows="d3d12"
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://translations/ui.es.translation", "res://translations/ui.en.translation")
+locale/fallback="es"

@@ -11,6 +11,10 @@ extends Node
 const SaveData = preload("res://scripts/save/save_data.gd")
 
 const SAVE_PATH: String = "user://cats_vs_zombie_dogs_save.json"
+const RECOVERY_PATH := "user://cats_vs_zombie_dogs_save_previous.json"
+const TEMP_PATH := "user://cats_vs_zombie_dogs_save.tmp"
+const RECOVERY_TEMP_PATH := "user://cats_vs_zombie_dogs_previous.tmp"
+
 const BACKUP_PATH: String = "user://cats_vs_zombie_dogs_save_corrupt_backup.json"
 
 @export var debug_add_sardines_amount: int = 500
@@ -28,43 +32,64 @@ func _ready() -> void:
 
 # --- Carga / guardado --------------------------------------------------------
 
+func _parse_json(text: String) -> Variant:
+	var json := JSON.new()
+	return json.data if json.parse(text) == OK else null
+
+
 func load_save() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
-		_data = SaveData.defaults()
-		_data["first_time_played"] = Time.get_datetime_string_from_system()
-		save()
-		return
-
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if file == null:
-		_data = SaveData.defaults()
-		return
-	var text: String = file.get_as_text()
-	file.close()
-
-	var parsed: Variant = JSON.parse_string(text)
-	if parsed == null:
-		# Archivo corrupto: respalda y arranca limpio (sin crashear).
-		push_warning("SaveManager: save corrupto, creando uno nuevo (backup en .bak).")
+	var text := ""
+	if FileAccess.file_exists(SAVE_PATH):
+		text = FileAccess.get_file_as_string(SAVE_PATH)
+		var parsed: Variant = _parse_json(text)
+		if typeof(parsed) == TYPE_DICTIONARY:
+			_data = SaveData.sanitize(parsed)
+			return
 		_backup_corrupt(text)
-		_data = SaveData.defaults()
-		save()
-		return
+		push_warning("SaveManager: invalid save; attempting previous valid save.")
+	if FileAccess.file_exists(RECOVERY_PATH):
+		var recovered: Variant = _parse_json(FileAccess.get_file_as_string(RECOVERY_PATH))
+		if typeof(recovered) == TYPE_DICTIONARY:
+			_data = SaveData.sanitize(recovered)
+			save()
+			return
+	_data = SaveData.defaults()
+	_data["first_time_played"] = Time.get_datetime_string_from_system()
+	save()
 
-	_data = SaveData.sanitize(parsed)
-	if debug_print_save_data:
-		print("SaveManager data: ", JSON.stringify(_data))
+
+## Replace within user:// only after the complete new file has been flushed.
+func _atomic_write(path: String, temporary: String, text: String) -> bool:
+	var file := FileAccess.open(temporary, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(text)
+	file.flush()
+	var error := file.get_error()
+	file.close()
+	if error != OK:
+		return false
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary),
+		ProjectSettings.globalize_path(path)) == OK
 
 
 func save() -> bool:
 	_data["last_played_at"] = Time.get_datetime_string_from_system()
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if file == null:
-		push_warning("SaveManager: no se pudo abrir el save para escribir.")
+	if FileAccess.file_exists(SAVE_PATH):
+		var previous := FileAccess.get_file_as_string(SAVE_PATH)
+		if typeof(_parse_json(previous)) == TYPE_DICTIONARY:
+			if not _atomic_write(RECOVERY_PATH, RECOVERY_TEMP_PATH, previous):
+				push_warning("SaveManager: could not preserve previous save; leaving main save intact.")
+				return false
+	if not _atomic_write(SAVE_PATH, TEMP_PATH, JSON.stringify(_data, "\t")):
+		push_warning("SaveManager: could not replace save; previous save preserved.")
 		return false
-	file.store_string(JSON.stringify(_data, "\t"))
-	file.close()
 	return true
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		save()
 
 
 func _backup_corrupt(text: String) -> void:
@@ -79,25 +104,25 @@ func reset_save() -> void:
 	if not debug_enable_save_reset:
 		push_warning("SaveManager: reset_save bloqueado; activa debug_enable_save_reset para desarrollo.")
 		return
-	_data = SaveData.defaults()
-	_data["first_time_played"] = Time.get_datetime_string_from_system()
-	save()
-	sardines_changed.emit(get_sardines())
+	_reset_data()
 
 
 func force_reset_save_for_tests() -> void:
-	_data = SaveData.defaults()
-	_data["first_time_played"] = Time.get_datetime_string_from_system()
-	save()
-	sardines_changed.emit(get_sardines())
+	_reset_data()
 
 
 ## Borrado de progreso iniciado por el jugador desde Opciones (con doble confirmacion
 ## en la UI). A diferencia de reset_save(), no esta detras del flag de debug.
 func reset_progress() -> void:
+	_reset_data()
+
+
+func _reset_data() -> void:
 	_data = SaveData.defaults()
 	_data["first_time_played"] = Time.get_datetime_string_from_system()
-	save()
+	if save():
+		# An intentional reset must not resurrect erased progress on recovery.
+		_atomic_write(RECOVERY_PATH, RECOVERY_TEMP_PATH, JSON.stringify(_data, "\t"))
 	sardines_changed.emit(get_sardines())
 
 

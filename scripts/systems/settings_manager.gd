@@ -33,6 +33,8 @@ func _ready() -> void:
 func defaults() -> Dictionary:
 	return {
 		"fullscreen": false,
+		"key_bindings": {},
+		"language": "es",
 		"shake_enabled": true,
 		"shake_level": "medio",
 		"damage_numbers": true,
@@ -91,6 +93,8 @@ func set_value(key: String, value: Variant) -> void:
 # --- Aplicacion --------------------------------------------------------------
 
 func apply_all() -> void:
+	_apply_controls()
+	TranslationServer.set_locale(str(_data.get("language", "es")))
 	_apply_fullscreen()
 	_apply_feedback()
 	_apply_audio()
@@ -156,3 +160,30 @@ func _build_fps_overlay() -> void:
 func _process(_delta: float) -> void:
 	if is_instance_valid(_fps_label) and _fps_layer.visible:
 		_fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
+
+
+func _apply_controls() -> void:
+	var start := InputEventJoypadButton.new()
+	start.button_index = JOY_BUTTON_START
+	if not InputMap.action_has_event("ui_cancel", start):
+		InputMap.action_add_event("ui_cancel", start)
+	var actions := ["move_up", "move_down", "move_left", "move_right"]
+	var codes := [KEY_W, KEY_S, KEY_A, KEY_D]
+	var arrows := [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
+	var bindings: Dictionary = _data.get("key_bindings", {}) if _data.get("key_bindings", {}) is Dictionary else {}
+	for i in actions.size():
+		InputMap.action_erase_events(actions[i])
+		var key := InputEventKey.new()
+		key.physical_keycode = int(bindings.get(actions[i], codes[i]))
+		InputMap.action_add_event(actions[i], key)
+		var arrow := InputEventKey.new()
+		arrow.physical_keycode = arrows[i]
+		InputMap.action_add_event(actions[i], arrow)
+		var stick := InputEventJoypadMotion.new()
+		stick.axis = JOY_AXIS_LEFT_Y if i < 2 else JOY_AXIS_LEFT_X
+		stick.axis_value = -1.0 if i in [0, 2] else 1.0
+		InputMap.action_add_event(actions[i], stick)
+		var pad := InputEventJoypadButton.new()
+		pad.button_index = [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT][i]
+		InputMap.action_add_event(actions[i], pad)
+		InputMap.action_set_deadzone(actions[i], 0.2)

@@ -89,6 +89,8 @@ func death_burst(world_position: Vector2, color: Color, count: int = 5) -> void:
 		return
 	var root := Node2D.new()
 	_attach(root)
+	if not is_instance_valid(root):
+		return
 	root.global_position = world_position
 	for i in count:
 		var chunk := Polygon2D.new()

@@ -11,10 +11,10 @@ func _init() -> void:
 
 func _run() -> void:
 	await process_frame
-	_test_main_menu_title_clear()
-	_test_story_controls()
-	_test_free_play_story_gates()
-	_test_shelter_inventory_controls()
+	await _test_main_menu_title_clear()
+	await _test_story_controls()
+	await _test_free_play_story_gates()
+	await _test_shelter_inventory_controls()
 	print("test_ui_flow: OK")
 	var audio: Node = root.get_node_or_null("AudioManager")
 	if audio == null:
@@ -24,6 +24,7 @@ func _run() -> void:
 		audio.shutdown()
 	for _i in 5:
 		await process_frame
+	await create_timer(0.15, true, false, true).timeout
 	quit(0)
 
 

@@ -11,6 +11,7 @@ func _init() -> void:
 	_test_chunk_generation_all_biomes()
 	_test_no_footprint_overlaps()
 	print("test_world_gen: OK")
+	await create_timer(0.15, true, false, true).timeout
 	quit(0)
 
 

@@ -1,0 +1,74 @@
+name: Validate and build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-and-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.6.3
+          use-dotnet: false
+          include-templates: true
+          path: ../godot-install
+          downloads-path: ../godot-downloads
+          bin-path: ../godot-bin
+      - name: Import project
+        run: godot --headless --editor --path . --import --quit
+      - name: Run tests with script error detection
+        run: |
+          python3 tools/check_test_runner.py
+          python3 tools/test.py
+      - name: Export release builds
+        run: |
+          mkdir -p build/linux build/windows
+          godot --headless --path . --export-release Linux
+          godot --headless --path . --export-release Windows
+          (cd build/linux && ./CatsVsZombieDogs.x86_64 --headless --audio-driver Dummy --max-fps 120 --quit-after 120)
+          cp LICENSE THIRD_PARTY_NOTICES.md build/linux/
+          cp LICENSE THIRD_PARTY_NOTICES.md build/windows/
+          cp docs/PLAYER_GUIDE.md docs/README.en.md build/linux/
+          cp docs/PLAYER_GUIDE.md docs/README.en.md build/windows/
+          curl --fail --location https://raw.githubusercontent.com/godotengine/godot/4.6.3-stable/COPYRIGHT.txt -o build/linux/GODOT_COPYRIGHT.txt
+          cp build/linux/GODOT_COPYRIGHT.txt build/windows/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cats-vs-zombie-dogs-linux-x86_64
+          path: build/linux/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cats-vs-zombie-dogs-windows-x86_64
+          path: build/windows/
+      - name: Package tagged release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          cd build/linux && zip -r ../cats-vs-zombie-dogs-linux.zip .
+          cd ../windows && zip -r ../cats-vs-zombie-dogs-windows.zip .
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: release-archives
+          path: build/*.zip
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test-and-build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-archives
+          path: release
+      - uses: softprops/action-gh-release@v2
+        with:
+          prerelease: true
+          generate_release_notes: true
+          files: release/*.zip

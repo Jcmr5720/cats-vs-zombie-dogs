@@ -11,6 +11,7 @@ func _run() -> void:
 	await process_frame
 	var scene: Node = load("res://scenes/levels/MainLevel.tscn").instantiate()
 	root.add_child(scene)
+	current_scene = scene
 	for _i in 240:
 		await process_frame
 	var audio: Node = root.get_node_or_null("AudioManager")
@@ -21,4 +22,5 @@ func _run() -> void:
 	scene.queue_free()
 	await process_frame
 	print("test_gameplay_smoke: OK")
+	await create_timer(0.15, true, false, true).timeout
 	quit(0)
