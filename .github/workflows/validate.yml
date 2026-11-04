@@ -17,9 +17,6 @@ jobs:
           version: 4.6.3
           use-dotnet: false
           include-templates: true
-          path: ../godot-install
-          downloads-path: ../godot-downloads
-          bin-path: ../godot-bin
       - name: Import project
         run: godot --headless --editor --path . --import --quit
       - name: Run tests with script error detection
