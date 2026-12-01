@@ -4,3 +4,27 @@
 
 # Exported builds
 /build/
+
+# Local credentials and configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+export_credentials.cfg
+cats_vs_zombie_dogs_save*.json
+cats_vs_zombie_dogs_settings.json
+cats_vs_zombie_dogs_*.tmp
+
+# Tool and editor output
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

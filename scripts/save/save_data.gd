@@ -6,6 +6,8 @@ extends RefCounted
 
 ## Version del esquema (para migraciones futuras).
 const VERSION: int = 1
+# Keep numeric JSON round-trips exact and reject non-finite numbers.
+const MAX_SAFE_INT: int = 9007199254740991
 
 ## Estructura por defecto de un save nuevo.
 static func defaults() -> Dictionary:
@@ -60,7 +62,9 @@ static func sanitize(raw: Variant) -> Dictionary:
 	if typeof(source.get("best_time_by_map")) == TYPE_DICTIONARY:
 		var best: Dictionary = {}
 		for key in source["best_time_by_map"]:
-			best[str(key)] = float(source["best_time_by_map"][key])
+			var value: Variant = source["best_time_by_map"][key]
+			if typeof(value) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(value)):
+				best[str(key)] = maxf(0.0, float(value))
 		data["best_time_by_map"] = best
 
 	if typeof(source.get("unlocked_maps")) == TYPE_ARRAY:
@@ -132,14 +136,24 @@ static func sanitize(raw: Variant) -> Dictionary:
 	for key in source:
 		if data.has(key):
 			continue
-		if typeof(source[key]) in [TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING]:
-			data[key] = source[key]
+		var value: Variant = source[key]
+		if str(key).begins_with("mission_stat_"):
+			data[key] = maxi(0, _as_int(value))
+		elif str(key).begins_with("plague_unlocked_"):
+			data[key] = clampi(_as_int(value), 1, 5)
+		elif str(key).begins_with("mission_done_") or str(key).begins_with("story_clear_"):
+			data[key] = value if value is bool else false
+		elif typeof(value) in [TYPE_BOOL, TYPE_STRING]:
+			data[key] = value
+		elif typeof(value) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(value)):
+			data[key] = value
 	return data
 
 
 static func _as_int(value: Variant) -> int:
-	if typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT:
-		return int(value)
-	if typeof(value) == TYPE_STRING and value.is_valid_int():
-		return value.to_int()
+	if typeof(value) in [TYPE_FLOAT, TYPE_INT]:
+		if is_finite(float(value)):
+			return int(clampf(float(value), -float(MAX_SAFE_INT), float(MAX_SAFE_INT)))
+	if value is String and value.is_valid_int():
+		return clampi(value.to_int(), -MAX_SAFE_INT, MAX_SAFE_INT)
 	return 0

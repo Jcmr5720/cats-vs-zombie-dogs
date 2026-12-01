@@ -10,62 +10,77 @@ permissions:
 jobs:
   test-and-build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: chickensoft-games/setup-godot@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: chickensoft-games/setup-godot@ac93246ea68518a384c1c280a496e5989341f2f6 # v2
         with:
           version: 4.6.3
           use-dotnet: false
           include-templates: true
+      - name: Validate tag
+        if: github.ref_type == 'tag'
+        run: |
+          version="$(sed -n 's/^config\/version="\([^"]*\)"$/\1/p' project.godot)"
+          test "${GITHUB_REF_NAME}" = "v${version}"
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
       - name: Import project
-        run: godot --headless --editor --path . --import --quit
+        run: |
+          set -o pipefail
+          godot --headless --editor --path . --import --quit 2>&1 | tee "$RUNNER_TEMP/godot-import.log"
+          if grep -E 'SCRIPT ERROR:|ERROR:|Parse Error' "$RUNNER_TEMP/godot-import.log"; then exit 1; fi
       - name: Run tests with script error detection
         run: |
           python3 tools/check_test_runner.py
           python3 tools/test.py
       - name: Export release builds
         run: |
+          set -o pipefail
           mkdir -p build/linux build/windows
-          godot --headless --path . --export-release Linux
-          godot --headless --path . --export-release Windows
-          (cd build/linux && ./CatsVsZombieDogs.x86_64 --headless --audio-driver Dummy --max-fps 120 --quit-after 120)
-          cp LICENSE THIRD_PARTY_NOTICES.md build/linux/
-          cp LICENSE THIRD_PARTY_NOTICES.md build/windows/
-          cp docs/PLAYER_GUIDE.md docs/README.en.md build/linux/
-          cp docs/PLAYER_GUIDE.md docs/README.en.md build/windows/
-          curl --fail --location https://raw.githubusercontent.com/godotengine/godot/4.6.3-stable/COPYRIGHT.txt -o build/linux/GODOT_COPYRIGHT.txt
+          godot --headless --path . --export-release Linux 2>&1 | tee "$RUNNER_TEMP/linux-export.log"
+          godot --headless --path . --export-release Windows 2>&1 | tee "$RUNNER_TEMP/windows-export.log"
+          if grep -E 'SCRIPT ERROR:|ERROR:|Parse Error' "$RUNNER_TEMP/"*-export.log; then exit 1; fi
+          (cd build/linux && ./CatsVsZombieDogs.x86_64 --headless --audio-driver Dummy --max-fps 120 --quit-after 120) 2>&1 | tee "$RUNNER_TEMP/smoke.log"
+          if grep -E 'SCRIPT ERROR:|ERROR:|Parse Error' "$RUNNER_TEMP/smoke.log"; then exit 1; fi
+          for target in linux windows; do
+            cp LICENSE THIRD_PARTY_NOTICES.md docs/PLAYER_GUIDE.md docs/README.en.md "build/$target/"
+          done
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/godotengine/godot/4.6.3-stable/COPYRIGHT.txt -o build/linux/GODOT_COPYRIGHT.txt
+          test -s build/linux/GODOT_COPYRIGHT.txt
           cp build/linux/GODOT_COPYRIGHT.txt build/windows/
-      - uses: actions/upload-artifact@v4
+          (cd build/linux && zip -r ../cats-vs-zombie-dogs-linux-x86_64.zip .)
+          (cd build/windows && zip -r ../cats-vs-zombie-dogs-windows-x86_64.zip .)
+          (cd build && sha256sum cats-vs-zombie-dogs-*-x86_64.zip > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: cats-vs-zombie-dogs-linux-x86_64
-          path: build/linux/
-      - uses: actions/upload-artifact@v4
-        with:
-          name: cats-vs-zombie-dogs-windows-x86_64
-          path: build/windows/
-      - name: Package tagged release
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          cd build/linux && zip -r ../cats-vs-zombie-dogs-linux.zip .
-          cd ../windows && zip -r ../cats-vs-zombie-dogs-windows.zip .
-      - uses: actions/upload-artifact@v4
-        if: startsWith(github.ref, 'refs/tags/v')
-        with:
-          name: release-archives
-          path: build/*.zip
+          name: cats-vs-zombie-dogs-downloads
+          path: |
+            build/cats-vs-zombie-dogs-linux-x86_64.zip
+            build/cats-vs-zombie-dogs-windows-x86_64.zip
+            build/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
     needs: test-and-build
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: release-archives
+          name: cats-vs-zombie-dogs-downloads
           path: release
-      - uses: softprops/action-gh-release@v2
-        with:
-          prerelease: true
-          generate_release_notes: true
-          files: release/*.zip
+      - name: Verify archives
+        working-directory: release
+        run: sha256sum --check --strict SHA256SUMS.txt
+      - name: Publish immutable version files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/*.zip release/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --generate-notes

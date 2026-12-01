@@ -20,4 +20,4 @@ No incluyas `.godot/`, datos de guardado personales, credenciales ni archivos ge
 
 Al enviar un aporte aceptas publicarlo bajo MIT, tal como se describe en el README. Aporta únicamente contenido que puedas autorizar. Si incluyes recursos de terceros, indica autor, enlace de origen, licencia exacta y atribuciones necesarias en `THIRD_PARTY_NOTICES.md`; no incorpores recursos de procedencia desconocida.
 
-Trata a las demás personas con respeto. Las revisiones deben centrarse en el trabajo y ayudar a mejorar el proyecto.
+Trata a las demás personas con respeto y sigue el [código de conducta](CODE_OF_CONDUCT.md). Lee la [hoja de ruta](docs/ROADMAP.md) para encontrar áreas de colaboración. Para vulnerabilidades sigue [SECURITY.md](SECURITY.md), no una incidencia pública.

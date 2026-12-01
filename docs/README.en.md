@@ -6,7 +6,7 @@ An open-source, top-down survival game built with **Godot 4.6.3 standard** and G
 
 ## Play
 
-Download the ZIP for your system from [Releases](https://github.com/Jcmr5720/cats-vs-zombie-dogs/releases), extract everything, and launch the executable. If no release is available yet, use the source project or a build artifact from GitHub Actions (sign-in may be required). Windows builds need manual Windows validation; Linux is the development platform used here. No macOS/mobile release is verified.
+Download the ZIP for your system from [Releases](https://github.com/Jcmr5720/cats-vs-zombie-dogs/releases), extract everything, and launch the executable. If no release is available yet, use the source project or a build artifact from GitHub Actions (sign-in may be required). Verify the SHA-256 checksum from the official release before launching; binaries are not commercially signed. Windows builds need manual Windows validation; Linux is the development platform used here. No macOS/mobile release is verified.
 
 Move with WASD, arrows, left stick or D-pad. Weapons fire automatically. Collect XP and choose upgrades when leveling up. Stay inside rescue zones to recruit companion cats. Esc or Start pauses the run. Spend Sardines on permanent upgrades and shelter items, and **place purchased items** to activate their bonuses.
 
