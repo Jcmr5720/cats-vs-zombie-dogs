@@ -14,7 +14,7 @@ Las Sardinas compran mejoras permanentes y objetos del refugio. Comprar no activ
 
 Busca la última versión preliminar en Releases. Extrae **todo** el ZIP. En Windows abre `CatsVsZombieDogs.exe`; en Linux ejecuta `chmod +x CatsVsZombieDogs.x86_64` y después `./CatsVsZombieDogs.x86_64`. Las compilaciones de CI también se conservan como artefactos en Actions y pueden requerir iniciar sesión en GitHub.
 
-Los ejecutables no tienen firma comercial. Conserva los archivos de licencia incluidos. No hay una compilación de macOS ni de teléfonos validada. Windows se puede exportar desde Linux, pero requiere una prueba manual en Windows antes de anunciar compatibilidad verificada.
+Antes de extraer, compara el SHA-256 del ZIP con `SHA256SUMS.txt` de la versión. Los ejecutables no tienen firma comercial. Conserva los archivos de licencia incluidos. No hay una compilación de macOS ni de teléfonos validada. Windows se puede exportar desde Linux, pero requiere una prueba manual en Windows antes de anunciar compatibilidad verificada.
 
 ## Guardados y respaldos
 
@@ -24,7 +24,7 @@ El progreso vive en `cats_vs_zombie_dogs_save.json`, dentro de:
 - Linux: `~/.local/share/godot/app_userdata/CatsVsZombieDogs/`
 - macOS, al ejecutar desde el editor: `~/Library/Application Support/Godot/app_userdata/CatsVsZombieDogs/`
 
-Si defines `XDG_DATA_HOME`, Linux usa esa ubicación en vez de `~/.local/share`. Cierra el juego antes de copiar la carpeta como respaldo. Los ajustes están en `cats_vs_zombie_dogs_settings.json`. El archivo `cats_vs_zombie_dogs_save_previous.json` conserva el guardado válido anterior; un archivo dañado se conserva en `cats_vs_zombie_dogs_save_corrupt_backup.json` y el juego intenta recuperar la copia válida. No hay sincronización en la nube.
+Si defines `XDG_DATA_HOME`, Linux usa esa ubicación en vez de `~/.local/share`. Cierra el juego antes de copiar la carpeta como respaldo. Los ajustes están en `cats_vs_zombie_dogs_settings.json`. El archivo `cats_vs_zombie_dogs_save_previous.json` conserva el guardado válido anterior; un archivo dañado o demasiado grande se conserva en `cats_vs_zombie_dogs_save_corrupt_backup.json` y el juego intenta recuperar la copia válida. No hay sincronización en la nube. Los ajustes inválidos vuelven a valores seguros sin afectar tu progreso.
 
 Las misiones se guardan al completarse, al salir o cambiar de pantalla y periódicamente durante la sesión. Un cierre abrupto puede perder los últimos segundos aún no guardados. El guardado temporal y la sustitución reducen el riesgo de corrupción; no reemplazan tus respaldos.
 

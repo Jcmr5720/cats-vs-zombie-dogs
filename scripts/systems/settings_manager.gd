@@ -8,6 +8,10 @@ extends Node
 ## escena sin tocar cada HUD.
 
 const SETTINGS_PATH: String = "user://cats_vs_zombie_dogs_settings.json"
+const TEMP_PATH := "user://cats_vs_zombie_dogs_settings.tmp"
+const JsonFile = preload("res://scripts/save/json_file.gd")
+const MOVEMENT_ACTIONS := ["move_up", "move_down", "move_left", "move_right"]
+const MOVEMENT_KEYS := [KEY_W, KEY_S, KEY_A, KEY_D]
 
 ## Niveles de intensidad de shake (texto -> multiplicador).
 const SHAKE_LEVELS: Dictionary = {
@@ -58,23 +62,57 @@ func _load() -> void:
 	if not FileAccess.file_exists(SETTINGS_PATH):
 		_save()
 		return
-	var file := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
-	if file == null:
-		return
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	file.close()
-	if typeof(parsed) == TYPE_DICTIONARY:
-		for key in parsed:
-			if _data.has(key):
-				_data[key] = parsed[key]
+	var parsed: Variant = JsonFile.parse(JsonFile.read_text(SETTINGS_PATH))
+	if parsed is Dictionary:
+		_data = _sanitize(parsed)
 
+func _sanitize(raw: Dictionary) -> Dictionary:
+	var clean := defaults()
+	for key in clean:
+		var value: Variant = raw.get(key)
+		match typeof(clean[key]):
+			TYPE_BOOL:
+				if value is bool:
+					clean[key] = value
+			TYPE_FLOAT:
+				if typeof(value) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(value)):
+					clean[key] = clampf(float(value), 0.0, 1.0)
+			TYPE_STRING:
+				if value is String:
+					var allowed: Array = {
+						"language": ["es", "en"],
+						"shake_level": ["bajo", "medio", "alto"],
+						"visual_quality": ["baja", "media", "alta"],
+					}.get(key, [])
+					if value in allowed:
+						clean[key] = value
+	var bindings: Variant = raw.get("key_bindings")
+	if bindings is Dictionary:
+		var validated := {}
+		var used := []
+		for i in MOVEMENT_ACTIONS.size():
+			var action: String = MOVEMENT_ACTIONS[i]
+			var code: Variant = bindings.get(action, MOVEMENT_KEYS[i])
+			if typeof(code) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(code)):
+				break
+			if float(code) <= 0.0 or float(code) >= float(KEY_UNKNOWN):
+				break
+			var keycode := int(code)
+			if float(code) != float(keycode) or keycode in used:
+				break
+			if keycode in [KEY_ESCAPE, KEY_ENTER, KEY_SPACE, KEY_TAB, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT] or (keycode >= KEY_F1 and keycode <= KEY_F12):
+				break
+			used.append(keycode)
+			if bindings.has(action):
+				validated[action] = keycode
+		# If remapping is malformed, retain all default controls, not a partial conflict.
+		if used.size() == MOVEMENT_ACTIONS.size():
+			clean["key_bindings"] = validated
+	return clean
 
 func _save() -> void:
-	var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-	if file == null:
-		return
-	file.store_string(JSON.stringify(_data, "\t"))
-	file.close()
+	if not JsonFile.atomic_write(SETTINGS_PATH, TEMP_PATH, JSON.stringify(_data, "\t")):
+		push_warning("Settings: could not save; previous settings preserved.")
 
 
 # --- Acceso ------------------------------------------------------------------
@@ -84,7 +122,11 @@ func get_value(key: String, default_value: Variant = null) -> Variant:
 
 
 func set_value(key: String, value: Variant) -> void:
-	_data[key] = value
+	if not _data.has(key):
+		return
+	var candidate := _data.duplicate(true)
+	candidate[key] = value
+	_data = _sanitize(candidate)
 	_save()
 	apply_all()
 	settings_changed.emit()
@@ -167,8 +209,8 @@ func _apply_controls() -> void:
 	start.button_index = JOY_BUTTON_START
 	if not InputMap.action_has_event("ui_cancel", start):
 		InputMap.action_add_event("ui_cancel", start)
-	var actions := ["move_up", "move_down", "move_left", "move_right"]
-	var codes := [KEY_W, KEY_S, KEY_A, KEY_D]
+	var actions := MOVEMENT_ACTIONS
+	var codes := MOVEMENT_KEYS
 	var arrows := [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
 	var bindings: Dictionary = _data.get("key_bindings", {}) if _data.get("key_bindings", {}) is Dictionary else {}
 	for i in actions.size():

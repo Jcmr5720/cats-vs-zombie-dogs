@@ -9,6 +9,7 @@ extends Node
 ## No usa servidor, ni Supabase, ni Steam Cloud. Solo disco local.
 
 const SaveData = preload("res://scripts/save/save_data.gd")
+const JsonFile = preload("res://scripts/save/json_file.gd")
 
 const SAVE_PATH: String = "user://cats_vs_zombie_dogs_save.json"
 const RECOVERY_PATH := "user://cats_vs_zombie_dogs_save_previous.json"
@@ -32,23 +33,19 @@ func _ready() -> void:
 
 # --- Carga / guardado --------------------------------------------------------
 
-func _parse_json(text: String) -> Variant:
-	var json := JSON.new()
-	return json.data if json.parse(text) == OK else null
-
-
 func load_save() -> void:
-	var text := ""
 	if FileAccess.file_exists(SAVE_PATH):
-		text = FileAccess.get_file_as_string(SAVE_PATH)
-		var parsed: Variant = _parse_json(text)
+		var text: Variant = JsonFile.read_text(SAVE_PATH)
+		var parsed: Variant = JsonFile.parse(text)
 		if typeof(parsed) == TYPE_DICTIONARY:
 			_data = SaveData.sanitize(parsed)
 			return
-		_backup_corrupt(text)
+		# Preserve even an oversized file without reading it into memory.
+		if not _backup_corrupt():
+			push_warning("SaveManager: could not back up invalid save; refusing to overwrite it.")
 		push_warning("SaveManager: invalid save; attempting previous valid save.")
 	if FileAccess.file_exists(RECOVERY_PATH):
-		var recovered: Variant = _parse_json(FileAccess.get_file_as_string(RECOVERY_PATH))
+		var recovered: Variant = JsonFile.parse(JsonFile.read_text(RECOVERY_PATH))
 		if typeof(recovered) == TYPE_DICTIONARY:
 			_data = SaveData.sanitize(recovered)
 			save()
@@ -60,27 +57,19 @@ func load_save() -> void:
 
 ## Replace within user:// only after the complete new file has been flushed.
 func _atomic_write(path: String, temporary: String, text: String) -> bool:
-	var file := FileAccess.open(temporary, FileAccess.WRITE)
-	if file == null:
-		return false
-	file.store_string(text)
-	file.flush()
-	var error := file.get_error()
-	file.close()
-	if error != OK:
-		return false
-	return DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary),
-		ProjectSettings.globalize_path(path)) == OK
+	return JsonFile.atomic_write(path, temporary, text)
 
 
 func save() -> bool:
 	_data["last_played_at"] = Time.get_datetime_string_from_system()
 	if FileAccess.file_exists(SAVE_PATH):
-		var previous := FileAccess.get_file_as_string(SAVE_PATH)
-		if typeof(_parse_json(previous)) == TYPE_DICTIONARY:
+		var previous: Variant = JsonFile.read_text(SAVE_PATH)
+		if JsonFile.parse(previous) is Dictionary:
 			if not _atomic_write(RECOVERY_PATH, RECOVERY_TEMP_PATH, previous):
 				push_warning("SaveManager: could not preserve previous save; leaving main save intact.")
 				return false
+		elif not _backup_corrupt():
+			return false
 	if not _atomic_write(SAVE_PATH, TEMP_PATH, JSON.stringify(_data, "\t")):
 		push_warning("SaveManager: could not replace save; previous save preserved.")
 		return false
@@ -92,11 +81,10 @@ func _notification(what: int) -> void:
 		save()
 
 
-func _backup_corrupt(text: String) -> void:
-	var file := FileAccess.open(BACKUP_PATH, FileAccess.WRITE)
-	if file != null:
-		file.store_string(text)
-		file.close()
+func _backup_corrupt() -> bool:
+	# Rename the unreadable/invalid file within user://; never truncate it.
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE_PATH),
+		ProjectSettings.globalize_path(BACKUP_PATH)) == OK
 
 
 ## Solo para desarrollo: borra el progreso y arranca un save limpio.

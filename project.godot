@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="CatsVsZombieDogs"
-config/version="0.1.0-preview.1"
+config/version="0.1.0-preview.2"
 run/main_scene="res://scenes/menus/MainMenu.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"

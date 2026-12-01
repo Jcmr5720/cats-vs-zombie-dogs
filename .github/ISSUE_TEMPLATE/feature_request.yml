@@ -1,0 +1,17 @@
+name: Feature idea / Proponer mejora
+description: Suggest something that would improve the game or development experience.
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What and why? / Qué y por qué
+      description: Describe the problem and the improvement you would like.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: How would we know it works? / Cómo comprobarlo
+      description: Optional criteria, reference sketches or alternatives.

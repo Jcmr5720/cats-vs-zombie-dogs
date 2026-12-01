@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">Cats vs Zombie Dogs</title>
+  <desc id="desc">A golden cat faces a green zombie dog across a moonlit city. Original promotional illustration, not a screenshot.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#111827"/><stop offset="1" stop-color="#142d2d"/></linearGradient>
+    <linearGradient id="cat" x1="0" x2="1"><stop stop-color="#f7b955"/><stop offset="1" stop-color="#ed8541"/></linearGradient>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#ffffff" stroke-opacity=".045"/></pattern>
+  </defs>
+  <rect width="1200" height="360" rx="24" fill="url(#sky)"/>
+  <rect width="1200" height="360" rx="24" fill="url(#grid)"/>
+  <circle cx="1015" cy="89" r="58" fill="#a0d7af" opacity=".13"/>
+  <circle cx="1015" cy="89" r="47" fill="#b9e4b6" opacity=".13"/>
+  <path d="M0 265V198h50v-48h58v78h35v-98h92v56h55v-58h65v137 M835 265v-69h53v-68h58v72h52v-40h43v-55h71v75h38v-43h50v128" fill="#0a111c" opacity=".8"/>
+  <path d="M0 286h1200M0 304h1200" stroke="#8195a5" stroke-width="3" opacity=".2"/>
+  <g transform="translate(75 101)">
+    <ellipse cx="104" cy="172" rx="96" ry="21" fill="#000" opacity=".32"/>
+    <path d="M50 137q-51 19-40-27l18 4q-6 26 24 12" fill="#e28a49"/>
+    <path d="M41 62L36 3 78 34q25-9 52 0l42-31-3 61q27 22 23 46-6 46-62 49H83q-56-4-60-48-4-28 18-49" fill="url(#cat)" stroke="#623d30" stroke-width="5"/>
+    <path d="m45 17 22 24-20 12m114-36-22 24 20 12" fill="#f6c3a7"/>
+    <path d="M84 22l8 24m20-27-2 29m16-22-5 20" stroke="#8c4b38" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="67" cy="90" rx="10" ry="15" fill="#152535"/><ellipse cx="142" cy="90" rx="10" ry="15" fill="#152535"/>
+    <path d="M65 113q40-18 80 0l-6 26q-36 17-68 0" fill="#fff0c7"/>
+    <path d="m95 112 10 8 10-8" fill="#7b4148"/>
+    <path d="M59 146h89l-43 29z" fill="#36b8cb" stroke="#173b50" stroke-width="3"/>
+    <path d="M18 99-1 92m23 19-25 1m187-12 23-7m-25 19 25 1" stroke="#f8deb5" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(926 111)">
+    <ellipse cx="105" cy="163" rx="103" ry="20" fill="#000" opacity=".34"/>
+    <path d="M39 56 8 14Q-8 1 0 46l7 63q10 21 40 6zm132 0 33-42q17-14 8 32l-8 63q-11 21-40 6z" fill="#455f41" stroke="#192f2c" stroke-width="5"/>
+    <path d="M27 77q0-54 78-54t78 54v29q0 49-78 49t-78-49z" fill="#66965c" stroke="#203f33" stroke-width="5"/>
+    <path d="M53 62l23-15M151 54l-22-8" stroke="#263f32" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="68" cy="83" rx="16" ry="13" fill="#f4df70"/><ellipse cx="142" cy="83" rx="16" ry="13" fill="#f4df70"/>
+    <path d="M66 75v16m76-16v16" stroke="#273824" stroke-width="5"/>
+    <rect x="65" y="101" width="80" height="37" rx="18" fill="#395445"/>
+    <path d="m85 108 20 9 20-9" stroke="#192c30" stroke-width="9" stroke-linecap="round"/>
+    <path d="m82 131 7 12 7-12m17 0 7 12 7-12" fill="#e8e8b1"/>
+    <path d="M105 34 97 49l14 11-9 14" stroke="#294e39" stroke-width="4" fill="none"/>
+  </g>
+  <g fill="#eff5f5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">
+    <text x="600" y="72" font-size="18" font-weight="700" letter-spacing="5" fill="#78d2c0">OPEN SOURCE • GODOT ENGINE</text>
+    <text x="600" y="144" font-size="70" font-weight="800" fill="#f9b955" letter-spacing="2">CATS</text>
+    <text x="600" y="179" font-size="25" font-weight="800" fill="#9ab0bd" letter-spacing="8">VS</text>
+    <text x="600" y="231" font-size="50" font-weight="800" fill="#b6e1a3" letter-spacing="1">ZOMBIE DOGS</text>
+    <text x="600" y="265" font-size="19" font-weight="600" fill="#bfd0d8">SURVIVE THE HORDE. RESCUE THE COLONY.</text>
+    <rect x="421" y="291" width="358" height="38" rx="19" fill="#233647" stroke="#3c6572"/>
+    <text x="600" y="316" font-size="15" fill="#d7edf2" font-weight="700" letter-spacing="2">2D SURVIVAL  /  ROGUELITE</text>
+  </g>
+</svg>

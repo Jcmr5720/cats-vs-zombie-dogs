@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.1.0-preview.2
+
+- Nueva identidad visual original (icono y portada), README bilingüe y hoja de ruta para colaboradores.
+- Validación de tipos, rangos y valores de ajustes; recuperación segura de guardados corruptos o demasiado grandes.
+- Escritura atómica compartida para JSON local y límites de lectura; los guardados existentes conservan su esquema.
+- Nuevo conjunto de regresión para datos locales inválidos. El runner emplea un nombre de proyecto único por suite para proteger partidas reales.
+- CI con dependencias fijadas a SHA, permisos mínimos, verificación de versiones y archivos SHA-256 para las descargas.
+- Política de seguridad, normas de convivencia y plantillas de aportes.
+
+
 ## 0.1.0-preview.1
 
 Primera preparación de distribución comunitaria; versión preliminar.
